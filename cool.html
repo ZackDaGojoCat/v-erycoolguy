@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Game of Colors</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #1a1a1e;
+    --surface2: #242428;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #c8ff00;
+    --accent-dark: #9bcc00;
+    --sans: 'Space Grotesk', sans-serif;
+    --mono: 'Space Mono', monospace;
+    --radius: 14px;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .round-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    gap: 2rem;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .swatch-wrap { display: flex; flex-direction: column; gap: 8px; }
+
+  .swatch-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .swatch {
+    border-radius: var(--radius);
+    height: 180px;
+    border: 1px solid var(--border);
+    position: relative;
+    transition: background 0.05s;
+    overflow: hidden;
+  }
+
+  .swatch-hex {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(0,0,0,0.35);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .swatch:hover .swatch-hex { opacity: 1; }
+
+  .controls {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .slider-letter {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    width: 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #slider-r { background: linear-gradient(to right, #1a0000, #ff3b3b); }
+  #slider-g { background: linear-gradient(to right, #001a00, #3bff3b); }
+  #slider-b { background: linear-gradient(to right, #00001a, #3b3bff); }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .score-section {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .score-bar-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.4s;
+    background: var(--accent);
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-family: var(--mono);
+  }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .feedback {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 20px;
+    transition: color 0.3s;
+  }
+
+  .feedback.good { color: var(--accent); }
+  .feedback.ok { color: #4fc3f7; }
+  .feedback.bad { color: #ff6b6b; }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  button {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  #btn-submit {
+    flex: 1;
+    background: var(--accent);
+    color: #0e0e10;
+  }
+
+  #btn-submit:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  #btn-next {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 22px;
+  }
+
+  #btn-next:hover { background: var(--surface); }
+
+  .streak-bar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    gap: 5px;
+  }
+
+  .streak-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface2);
+    transition: background 0.3s;
+    max-width: 40px;
+  }
+
+  .streak-dot.earned { background: var(--accent); }
+  .streak-dot.great { background: #4fc3f7; }
+  .streak-dot.perfect { background: #c084fc; }
+
+  footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .score-bar-fill { transition: none; }
+  }
+
+  @media (max-width: 480px) {
+    .swatch { height: 130px; }
+    header { padding: 1rem; }
+    main { padding: 1rem; gap: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot" id="logo-dot"></div>
+    Game of Colors
+  </div>
+  <div class="round-badge">Round <span id="round-num">1</span></div>
+</header>
+
+<main>
+  <div class="swatches">
+    <div class="swatch-wrap">
+      <div class="swatch-label">Target</div>
+      <div class="swatch" id="target-swatch">
+        <div class="swatch-hex" id="target-hex"></div>
+      </div>
+    </div>
+    <div class="swatch-wrap">
+      <div class="swatch-label">Your mix</div>
+      <div class="swatch" id="your-swatch">
+        <div class="swatch-hex" id="your-hex">#808080</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="streak-bar" id="streak-bar"></div>
+
+  <div class="controls">
+    <div class="slider-row">
+      <span class="slider-letter" style="color:#ff6b6b">R</span>
+      <input type="range" id="slider-r" min="0" max="255" value="128" step="1">
+      <span class="slider-val" id="val-r">128</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-letter" style="color:#6bff6b">G</span>
+      <input type="range" id="slider-g" min="0" max="255" value="128" step="1">
+      <span class="slider-val" id="val-g">128</span>
+    </div>
+    <div class="slider-row">
+      <span class="slider-letter" style="color:#6b6bff">B</span>
+      <input type="range" id="slider-b" min="0" max="255" value="128" step="1">
+      <span class="slider-val" id="val-b">128</span>
+    </div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-bar-track">
+      <div class="score-bar-fill" id="score-bar"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="s-score">—</div>
+        <div class="stat-lbl">Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-best">—</div>
+        <div class="stat-lbl">Best</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="s-avg">—</div>
+        <div class="stat-lbl">Avg</div>
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="actions">
+    <button id="btn-submit">Submit guess</button>
+    <button id="btn-next">Next →</button>
+  </div>
+</main>
+
+<footer>hover a swatch to see its hex &nbsp;·&nbsp; get 95+ for a perfect round</footer>
+
+<script>
+  let target = {r:0,g:0,b:0};
+  let round = 1;
+  let best = null;
+  let scores = [];
+  let locked = false;
+  let history = [];
+
+  const STREAK_LEN = 10;
+
+  function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+  function toHex(r,g,b){
+    return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  }
+
+  function calcScore(t,u){
+    const dist = Math.sqrt((t.r-u.r)**2+(t.g-u.g)**2+(t.b-u.b)**2);
+    const maxDist = Math.sqrt(3*255**2);
+    return Math.round((1-dist/maxDist)*100);
+  }
+
+  function updateYourSwatch(){
+    if(locked) return;
+    const r=+document.getElementById('slider-r').value;
+    const g=+document.getElementById('slider-g').value;
+    const b=+document.getElementById('slider-b').value;
+    const col=`rgb(${r},${g},${b})`;
+    document.getElementById('your-swatch').style.background=col;
+    document.getElementById('your-hex').textContent=toHex(r,g,b);
+  }
+
+  function buildStreakBar(){
+    const bar = document.getElementById('streak-bar');
+    bar.innerHTML='';
+    const len = Math.min(history.length, STREAK_LEN);
+    const slots = Math.max(STREAK_LEN, history.length);
+    for(let i=0;i<STREAK_LEN;i++){
+      const dot = document.createElement('div');
+      dot.className='streak-dot';
+      const idx = history.length - STREAK_LEN + i;
+      if(idx >= 0 && idx < history.length){
+        const s = history[idx];
+        if(s >= 95) dot.classList.add('perfect');
+        else if(s >= 80) dot.classList.add('great');
+        else if(s >= 50) dot.classList.add('earned');
+      }
+      bar.appendChild(dot);
+    }
+  }
+
+  function newRound(){
+    locked = false;
+    target = {r:ri(30,225), g:ri(30,225), b:ri(30,225)};
+    const col = `rgb(${target.r},${target.g},${target.b})`;
+    document.getElementById('target-swatch').style.background = col;
+    document.getElementById('target-hex').textContent = toHex(target.r,target.g,target.b);
+    document.getElementById('logo-dot').style.background = col;
+
+    ['r','g','b'].forEach(c=>{
+      document.getElementById('slider-'+c).value = 128;
+      document.getElementById('val-'+c).textContent = 128;
+    });
+    document.getElementById('your-swatch').style.background = 'rgb(128,128,128)';
+    document.getElementById('your-hex').textContent = '#808080';
+    document.getElementById('score-bar').style.width = '0%';
+    document.getElementById('score-bar').style.background = '#c8ff00';
+    document.getElementById('s-score').textContent = '—';
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('round-num').textContent = round;
+    document.getElementById('btn-submit').disabled = false;
+    document.getElementById('btn-submit').textContent = 'Submit guess';
+    buildStreakBar();
+  }
+
+  ['r','g','b'].forEach(c=>{
+    const sl = document.getElementById('slider-'+c);
+    sl.addEventListener('input', ()=>{
+      document.getElementById('val-'+c).textContent = sl.value;
+      updateYourSwatch();
+    });
+  });
+
+  document.getElementById('btn-submit').addEventListener('click', ()=>{
+    if(locked) return;
+    locked = true;
+    const u = {
+      r: +document.getElementById('slider-r').value,
+      g: +document.getElementById('slider-g').value,
+      b: +document.getElementById('slider-b').value
+    };
+    const score = calcScore(target, u);
+    scores.push(score);
+    history.push(score);
+    if(best === null || score > best) best = score;
+
+    document.getElementById('s-score').textContent = score;
+    document.getElementById('s-best').textContent = best;
+    const avg = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+    document.getElementById('s-avg').textContent = avg;
+
+    const bar = document.getElementById('score-bar');
+    bar.style.width = score + '%';
+    bar.style.background = score>=90?'#c084fc':score>=75?'#4fc3f7':score>=55?'#c8ff00':'#ff6b6b';
+
+    const fb = document.getElementById('feedback');
+    if(score>=95){ fb.textContent='Perfect match. Incredible.'; fb.className='feedback good'; }
+    else if(score>=85){ fb.textContent='Really close — great eye!'; fb.className='feedback good'; }
+    else if(score>=70){ fb.textContent='Nice work. You\'re getting there.'; fb.className='feedback ok'; }
+    else if(score>=50){ fb.textContent='Not bad — keep training that eye.'; fb.className='feedback'; }
+    else { fb.textContent='Tricky one! Try next round.'; fb.className='feedback bad'; }
+
+    document.getElementById('btn-submit').textContent = 'Submitted ✓';
+    document.getElementById('btn-submit').disabled = true;
+    buildStreakBar();
+  });
+
+  document.getElementById('btn-next').addEventListener('click', ()=>{
+    round++;
+    newRound();
+  });
+
+  newRound();
+</script>
+</body>
+</html>
